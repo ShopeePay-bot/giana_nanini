@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WE_ARE_LEGION_JAVA_CYBER</title>
+    <style>
+        :root {
+            --primary: #00ff41; 
+            --danger: #ff003c; 
+            --warning: #ffb800; 
+            --bg: #050505; 
+            --cloud: #00f2ff;
+            --mask: rgba(255, 255, 255, 0.03);
+        }
+
+        body, html {
+            margin: 0; padding: 0; background: var(--bg); color: var(--primary);
+            font-family: 'Courier New', monospace; overflow: hidden; height: 100vh;
+            text-transform: uppercase;
+        }
+
+        .crt::before {
+            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        .mask-overlay {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 30vh; color: var(--mask); z-index: -1; pointer-events: none;
+            text-align: center; line-height: 0.8;
+        }
+
+        .screen { display: none; width: 100vw; height: 100vh; flex-direction: column; justify-content: center; align-items: center; position: absolute; z-index: 5; }
+        .active { display: flex; }
+
+        .grid-master {
+            display: grid; grid-template-columns: 22% 53% 25%; grid-template-rows: 25% 50% 25%;
+            width: 98vw; height: 95vh; gap: 8px; padding: 10px;
+        }
+
+        .panel {
+            border: 1px solid rgba(0, 255, 65, 0.2); background: rgba(0, 5, 0, 0.9);
+            position: relative; overflow: hidden; box-shadow: inset 0 0 15px rgba(0, 255, 65, 0.1);
+        }
+
+        .header { background: rgba(0, 255, 65, 0.2); color: var(--primary); font-size: 11px; font-weight: bold; padding: 4px 10px; border-bottom: 1px solid var(--primary); display: flex; justify-content: space-between; }
+
+        .glitch { animation: glitch 1s linear infinite; }
+        @keyframes glitch {
+            2% { text-shadow: 2px 0 red, -2px 0 blue; }
+            4% { text-shadow: -2px 0 red, 2px 0 blue; }
+            6% { text-shadow: 2px 0 red, -2px 0 blue; }
+        }
+
+        #matrix-canvas { position: fixed; top: 0; left: 0; z-index: 0; opacity: 0.15; }
+
+        .progress-bar { width: 100%; height: 20px; border: 1px solid var(--primary); background: #001100; margin-top: 15px; position: relative; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; box-shadow: 0 0 20px var(--primary); transition: width 0.1s; position: relative; }
+        
+        #log-terminal { font-size: 10px; color: var(--primary); padding: 5px; height: 100%; overflow: hidden; }
+        .log-entry { margin-bottom: 2px; border-left: 2px solid var(--primary); padding-left: 5px; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+        .photo-frame { border: 1px solid var(--primary); max-width: 80%; max-height: 70vh; box-shadow: 0 0 20px rgba(0,255,65,0.2); }
+
+        /* Style Baru untuk Exit Stage agar tidak terpotong */
+        .exit-terminal {
+            width: 80%; max-width: 800px; background: rgba(0,0,0,0.9); 
+            border: 1px solid var(--primary); padding: 30px; 
+            box-shadow: 0 0 30px rgba(0,255,65,0.2); text-align: left;
+        }
+        .typewriter { overflow: hidden; border-right: .15em solid var(--primary); white-space: nowrap; margin: 0 auto; letter-spacing: .15em; animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite; }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--primary); } }
+    </style>
+</head>
+<body class="crt">
+    <canvas id="matrix-canvas"></canvas>
+    <div class="mask-overlay">🎭</div>
+
+    <div id="stage-loading" class="screen active">
+        <div style="border: 1px solid var(--primary); padding: 20px; background: rgba(0,0,0,0.8);">
+            <p style="margin: 0; letter-spacing: 5px;">[ SYSTEM_INITIALIZING ]</p>
+            <p id="boot-status" style="color: var(--warning); font-size: 10px; margin-top: 10px;">MOUNTING VIRTUAL DRIVE...</p>
+        </div>
+    </div>
+
+    <div id="stage-img1" class="screen">
+        <p style="margin-bottom:10px;">[ ACCESSING FILE_001 ]</p>
+        <img class="photo-frame" src="https://lh3.googleusercontent.com/d/1d9cAsF6Hg6BvB_H8n0aGBsZ2694sPNng" alt="Foto 1">
+    </div>
+
+    <div id="stage-img2" class="screen">
+        <p style="margin-bottom:10px;">[ ACCESSING FILE_002 ]</p>
+        <img class="photo-frame" src="https://lh3.googleusercontent.com/d/1TuMLERx-nlb-9wlymOSab_4x2zo56SEF" alt="Foto 2">
+    </div>
+
+    <div id="stage-upload" class="screen">
+        <div style="text-align: center; width: 80%;">
+            <h2 class="glitch" style="color: var(--cloud); letter-spacing: 5px;">UPLOADING PRIVATE DATA TO CLOUD</h2>
+            <div style="font-size: 2rem; margin: 20px 0;" id="speed-meter">TRANSFER: 0 MB/s</div>
+            <div id="cloud-stream" style="background: rgba(0,0,0,0.8); border: 1px solid var(--cloud); height: 350px; overflow: hidden; text-align: left; padding: 10px; font-size: 12px; color: var(--cloud);"></div>
+        </div>
+    </div>
+
+    <div id="stage-success" class="screen">
+        <div style="border: 2px solid var(--danger); padding: 40px; background: rgba(20,0,0,0.9); text-align: center; box-shadow: 0 0 50px var(--danger);">
+            <h1 class="glitch" style="color: var(--danger); font-size: 3rem; margin: 0;">DONE.</h1>
+            <div style="text-align: left; color: var(--primary); margin: 20px 0; border: 1px solid var(--primary); padding: 15px; background: black; font-size: 12px;">
+                > NAME      : GIANA NANINI<br>
+                > ORIGIN    : KLATEN<br>
+                > SCHOOL    : SMK N 1 SAWIT<br>
+                > CLINIC    : POLIKLINIK REJOSARI HUSADA
+            </div>
+            <p style="color: var(--primary); font-size: 10px;">JAVA CYBER TEAM - NO SYSTEM IS SAFE.</p>
+        </div>
+    </div>
+
+    <div id="stage-hacker" class="screen">
+        <div class="grid-master">
+            <div class="panel">
+                <div class="header"><span>REMOTE_STORAGE_MAP</span><span>[INTERNAL]</span></div>
+                <div id="sat-map" style="padding:10px; font-size: 11px; color: var(--warning);"></div>
+            </div>
+            <div class="panel" style="grid-row: span 2;">
+                <div class="header"><span>CENTRAL_DATA_EXTRACTION</span><span>TARGET: ANDROID_FS</span></div>
+                <div style="padding: 20px; text-align: center;">
+                    <div id="big-percent" class="glitch" style="font-size: 6rem; font-weight: bold;">0%</div>
+                    <div class="progress-bar"><div id="main-bar" class="progress-fill"></div></div>
+                    <h3 id="action-text" style="color:white; margin-top:20px;">WIPING LOGS...</h3>
+                </div>
+                <div id="hex-dump" style="font-size: 10px; padding: 10px; height: 150px; opacity: 0.6; border-top: 1px solid #222;"></div>
+            </div>
+            <div class="panel" style="grid-row: span 2;">
+                <div class="header"><span>LIVE_FILE_CLONING</span><span>DECRYPTING...</span></div>
+                <div id="exfil-files" style="padding:10px; font-size:10px;"></div>
+            </div>
+            <div class="panel">
+                <div class="header"><span>DEVICE_INFO</span><span>ROOT_ACCESS</span></div>
+                <div id="dev-info" style="font-size: 10px; color: white; padding: 10px;"></div>
+            </div>
+            <div class="panel">
+                <div class="header"><span>EXTRACTION_LOGS</span></div>
+                <div id="log-terminal"></div>
+            </div>
+            <div class="panel">
+                <div class="header"><span>DECRYPTION_KEYS</span></div>
+                <div style="font-size: 10px; padding: 10px; line-height: 1.5;">
+                    WA_DB: <span style="color:var(--warning)">CRYPT14_OPENED</span><br>
+                    TELEGRAM: BYPASSED<br>
+                    VAULT: CRACKED
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="stage-exit" class="screen">
+        <div class="exit-terminal">
+            <h2 style="color: var(--danger); margin-bottom: 20px;">[!] CONNECTION_TERMINATED</h2>
+            <div style="font-size: 13px; line-height: 1.8;">
+                <p>> AGENT IDENTIFIED: <span style="color: white;">ANONYMOUS</span></p>
+                <p>> NETWORK STATUS: <span style="color: var(--warning);">PROXY_CHAIN_DELETED</span></p>
+                <p>> DATA INTEGRITY: <span style="color: white;">EXFILTRATED</span></p>
+                <hr style="border: 0; border-top: 1px solid var(--primary); margin: 15px 0;">
+                <p class="glitch" style="color: white; font-weight: bold; text-align: center;">WE ARE LEGION. WE DO NOT FORGIVE. EXPECT US.</p>
+                <p style="text-align: center; font-size: 10px; margin-top: 10px; color: #555;">SHUTTING DOWN REMOTE ACCESS...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Effect Tetap Ada
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const letters = "0101010101ABCDEF";
+        const fontSize = 14;
+        const drops = Array(Math.floor(canvas.width / fontSize)).fill(1);
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0F0"; ctx.font = fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                ctx.fillText(letters.charAt(Math.floor(Math.random() * letters.length)), i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        const show = (id) => {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        };
+
+        async function runSequence() {
+            await new Promise(r => setTimeout(r, 4000));
+            show('stage-img1');
+            await new Promise(r => setTimeout(r, 4000));
+            show('stage-img2');
+            await new Promise(r => setTimeout(r, 4000));
+            show('stage-upload');
+            startUploadSimulation();
+            await new Promise(r => setTimeout(r, 5000));
+            show('stage-success');
+            await new Promise(r => setTimeout(r, 5000));
+            show('stage-hacker');
+            startHackerGridEffect();
+            await new Promise(r => setTimeout(r, 8000));
+            
+            // Masuk ke Exit Stage yang lebih keren
+            show('stage-exit');
+            setTimeout(() => {
+                window.close();
+                document.body.innerHTML = ""; document.body.style.background = "black";
+            }, 6000);
+        }
+
+        function startUploadSimulation() {
+            const stream = document.getElementById('cloud-stream');
+            const files = ["/sdcard/DCIM/IMG_001.jpg", "/sdcard/WhatsApp/msgstore.db", "/sdcard/Telegram/Video_01.mp4"];
+            let i = 0;
+            const upInterval = setInterval(() => {
+                const d = document.createElement('div');
+                d.className = "log-entry";
+                d.innerText = `[UPLOAD] >> ${files[Math.floor(Math.random()*files.length)]} >> [OK]`;
+                stream.prepend(d);
+                document.getElementById('speed-meter').innerText = `TRANSFER: ${(Math.random()*500 + 100).toFixed(2)} MB/s`;
+                if(i++ > 40) clearInterval(upInterval);
+            }, 100);
+        }
+
+        function startHackerGridEffect() {
+            const hex = document.getElementById('hex-dump');
+            const logs = document.getElementById('log-terminal');
+            setInterval(() => {
+                const div = document.createElement('div');
+                div.innerText = `0x${Math.floor(Math.random()*0xFFFFFF).toString(16).toUpperCase()}`;
+                hex.prepend(div); if(hex.children.length > 8) hex.lastChild.remove();
+            }, 100);
+            
+            const logMsgs = ["BYPASSING...", "WIPING...", "DISCONNECTING...", "DONE."];
+            setInterval(() => {
+                const l = document.createElement('div');
+                l.className = "log-entry";
+                l.innerText = `> ${logMsgs[Math.floor(Math.random()*logMsgs.length)]}`;
+                logs.prepend(l); if(logs.children.length > 8) logs.lastChild.remove();
+            }, 800);
+
+            let p = 0;
+            const bar = document.getElementById('main-bar');
+            const percText = document.getElementById('big-percent');
+            setInterval(() => {
+                if(p < 100) p += 1;
+                bar.style.width = p + "%";
+                percText.innerText = p + "%";
+            }, 50);
+            
+            document.getElementById('dev-info').innerHTML = `DEVICE: REMOTE_ANDROID<br>ROOT_ACCESS: ENABLED<br>ENCRYPTION: AES-256`;
+        }
+
+        runSequence();
+    </script>
+</body>
+</html>
